@@ -144,22 +144,22 @@ private fun granted(ctx: Context, p: String) =
 private fun missingPermissions(ctx: Context, forChild: Boolean): List<PermItem> = buildList {
     val pkg = Uri.parse("package:${ctx.packageName}")
     if (Build.VERSION.SDK_INT >= 33 && !granted(ctx, Manifest.permission.POST_NOTIFICATIONS)) {
-        add(PermItem("🔔 Разрешить уведомления", PermAction.Runtime(Manifest.permission.POST_NOTIFICATIONS)))
+        add(PermItem("Разрешить уведомления", PermAction.Runtime(Manifest.permission.POST_NOTIFICATIONS)))
     }
     if (!forChild) return@buildList
     if (Build.VERSION.SDK_INT >= 31 && !ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()) {
-        add(PermItem("⏰ Разрешить точные будильники",
+        add(PermItem("Разрешить точные будильники",
             PermAction.OpenSettings(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg))))
     }
     if (Build.VERSION.SDK_INT >= 34 && !ctx.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()) {
-        add(PermItem("📱 Показывать напоминания на весь экран",
+        add(PermItem("Показывать напоминания на весь экран",
             PermAction.OpenSettings(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg))))
     }
     if (!granted(ctx, Manifest.permission.CALL_PHONE)) {
-        add(PermItem("📞 Звонить одним нажатием", PermAction.Runtime(Manifest.permission.CALL_PHONE)))
+        add(PermItem("Звонить одним нажатием", PermAction.Runtime(Manifest.permission.CALL_PHONE)))
     }
     if (!ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)) {
-        add(PermItem("🔋 Не ограничивать работу в фоне",
+        add(PermItem("Не ограничивать работу в фоне",
             PermAction.OpenSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))))
     }
 }

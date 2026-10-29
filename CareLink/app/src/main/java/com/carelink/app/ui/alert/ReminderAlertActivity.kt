@@ -15,6 +15,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.carelink.app.R
+import com.carelink.app.ui.common.CareIcon
+import com.carelink.app.ui.common.ReminderSymbol
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -95,7 +98,7 @@ private fun AlertScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        Text(r.icon, fontSize = 96.sp)
+        ReminderSymbol(r.icon, Modifier.size(96.dp))
         Text(r.title, fontSize = 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 40.sp,
             color = Color(0xFF1B1B1B))
         if (r.text.isNotBlank()) {
@@ -106,12 +109,12 @@ private fun AlertScreen(
             Button(
                 onClick = onDone, modifier = Modifier.fillMaxWidth().height(110.dp), shape = shape,
                 colors = ButtonDefaults.buttonColors(containerColor = CareColors.Done),
-            ) { Text("✅  СДЕЛАНО", fontSize = 32.sp, fontWeight = FontWeight.Bold) }
+            ) { CareIcon(R.drawable.ic_lucide_check, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("СДЕЛАНО", fontSize = 32.sp, fontWeight = FontWeight.Bold) }
             if (canSnooze) {
                 Button(
                     onClick = onSnooze, modifier = Modifier.fillMaxWidth().height(84.dp), shape = shape,
                     colors = ButtonDefaults.buttonColors(containerColor = CareColors.Snooze, contentColor = Color.Black),
-                ) { Text("⏰  Напомнить через $snoozeMinutes мин", fontSize = 22.sp, textAlign = TextAlign.Center) }
+                ) { Text("Напомнить через $snoozeMinutes мин", fontSize = 22.sp, textAlign = TextAlign.Center) }
             }
         } else {
             Text("Это напоминание уже отмечено 👍", fontSize = 22.sp, textAlign = TextAlign.Center)
@@ -120,7 +123,7 @@ private fun AlertScreen(
             }
         }
         OutlinedButton(onClick = onSpeak, modifier = Modifier.fillMaxWidth().height(64.dp), shape = shape) {
-            Text("🔊  Прочитать ещё раз", fontSize = 22.sp)
+            Text("Прочитать ещё раз", fontSize = 22.sp)
         }
     }
 }

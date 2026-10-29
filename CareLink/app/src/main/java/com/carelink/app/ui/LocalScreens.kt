@@ -14,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import com.carelink.app.R
+import com.carelink.app.ui.common.CareIcon
 import androidx.compose.ui.unit.dp
 import com.carelink.app.data.*
 import com.carelink.app.ui.parent.ParentHome
@@ -59,7 +61,7 @@ private fun ModeCard(title: String, subtitle: String, primary: Boolean, onClick:
         colors = CardDefaults.cardColors(containerColor = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
             contentColor = if (primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(if (primary) Icons.Default.Favorite else Icons.Default.Person, null, Modifier.size(26.dp))
+            CareIcon(if (primary) R.drawable.ic_lucide_heart else R.drawable.ic_lucide_user, modifier = Modifier.size(26.dp))
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)

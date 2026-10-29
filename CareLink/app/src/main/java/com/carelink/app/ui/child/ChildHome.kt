@@ -14,6 +14,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.carelink.app.R
+import com.carelink.app.ui.common.CareIcon
+import com.carelink.app.ui.common.ReminderSymbol
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -205,10 +208,10 @@ private fun TodayCard(
                 val pending = ReminderFlow.isPending(ctx, r.id)
                 val status = if (pending) "WAIT" else lastStatus[r.id]
                 val (label, bg) = when (status) {
-                    "WAIT" -> "⏳ Ждёт подтверждения" to CareColors.Snooze.copy(alpha = 0.25f)
-                    EventStatus.CONFIRMED -> "✅ Сделано" to CareColors.Done.copy(alpha = 0.15f)
-                    EventStatus.MISSED -> "⚠️ Пропущено" to CareColors.Missed.copy(alpha = 0.12f)
-                    EventStatus.SNOOZED -> "⏰ Отложено" to CareColors.Snooze.copy(alpha = 0.18f)
+                    "WAIT" -> "Ждёт подтверждения" to CareColors.Snooze.copy(alpha = 0.25f)
+                    EventStatus.CONFIRMED -> "Сделано" to CareColors.Done.copy(alpha = 0.15f)
+                    EventStatus.MISSED -> "Пропущено" to CareColors.Missed.copy(alpha = 0.12f)
+                    EventStatus.SNOOZED -> "Отложено" to CareColors.Snooze.copy(alpha = 0.18f)
                     else -> (if (r.hour * 60 + r.minute > minutesNow) "Будет в ${r.timeText}" else "—") to
                         MaterialTheme.colorScheme.surfaceVariant
                 }
@@ -217,7 +220,7 @@ private fun TodayCard(
                         .clickable { speaker.speak(r.speechText()) }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(r.icon, fontSize = 36.sp)
+                    ReminderSymbol(r.icon, Modifier.size(36.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(r.timeText, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -229,9 +232,9 @@ private fun TodayCard(
                             onClick = { onConfirm(r.id) },
                             colors = ButtonDefaults.buttonColors(containerColor = CareColors.Done),
                             modifier = Modifier.height(64.dp),
-                        ) { Text("✅ Сделано", fontSize = 18.sp) }
+                        ) { CareIcon(R.drawable.ic_lucide_check, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Сделано", fontSize = 18.sp) }
                     } else {
-                        Text("🔊", fontSize = 28.sp)
+                        CareIcon(R.drawable.ic_lucide_volume_2, modifier = Modifier.size(28.dp))
                     }
                 }
             }
@@ -249,11 +252,11 @@ private fun CallButton(c: Contact) {
         Button(
             onClick = { Comm.call(ctx, c.phone) },
             modifier = Modifier.weight(1f).height(80.dp), shape = RoundedCornerShape(20.dp),
-        ) { Text("${c.emoji}  ${c.name}", fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+        ) { CareIcon(R.drawable.ic_lucide_phone, modifier = Modifier.size(24.dp)); Spacer(Modifier.width(12.dp)); Text(c.name, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
         OutlinedButton(
             onClick = { Comm.sms(ctx, c.phone) },
             modifier = Modifier.height(80.dp), shape = RoundedCornerShape(20.dp),
-        ) { Text("✉️", fontSize = 26.sp) }
+        ) { CareIcon(R.drawable.ic_lucide_message_circle, "Написать SMS", Modifier.size(26.dp)) }
     }
 }
 

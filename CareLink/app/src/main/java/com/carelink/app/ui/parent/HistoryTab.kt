@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.carelink.app.ui.common.ReminderSymbol
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -75,7 +76,7 @@ fun HistoryTab(fid: String) {
 @Composable
 private fun Stat(emoji: String, count: Int, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("$emoji $count", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        ReminderSymbol(emoji, Modifier.size(24.dp)); Text("$count", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text(label, style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -92,7 +93,7 @@ private fun EventRow(e: ReminderEvent) {
     }
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(e.icon.ifBlank { "🔔" }, fontSize = 28.sp)
+            ReminderSymbol(e.icon, Modifier.size(28.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(e.title, style = MaterialTheme.typography.titleSmall)

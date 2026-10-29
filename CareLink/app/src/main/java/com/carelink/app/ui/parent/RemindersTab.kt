@@ -23,6 +23,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.carelink.app.R
+import com.carelink.app.ui.common.CareIcon
+import com.carelink.app.ui.common.ReminderSymbol
+import com.carelink.app.ui.common.symbolLabel
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -99,7 +103,7 @@ fun RemindersTab(fid: String) {
         }
         ExtendedFloatingActionButton(
             onClick = { editing = Reminder() },
-            icon = { Icon(Icons.Default.Add, null) },
+            icon = { CareIcon(R.drawable.ic_lucide_plus, null) },
             text = { Text("Добавить") },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
@@ -148,7 +152,7 @@ private fun ReminderCard(
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                    Text(r.icon, fontSize = 28.sp, modifier = Modifier.padding(12.dp))
+                    ReminderSymbol(r.icon, Modifier.padding(12.dp).size(28.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -163,10 +167,10 @@ private fun ReminderCard(
                 Text("«${r.text}»", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
             }
             FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onListen) { Text("Прослушать") }
-                TextButton(onClick = onNow) { Text("Сейчас") }
-                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, "Изменить") }
-                IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, "Удалить") }
+                TextButton(onClick = onListen) { CareIcon(R.drawable.ic_lucide_volume_2, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Прослушать") }
+                TextButton(onClick = onNow) { CareIcon(R.drawable.ic_lucide_clock, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Сейчас") }
+                IconButton(onClick = onEdit) { CareIcon(R.drawable.ic_lucide_pencil, "Изменить") }
+                IconButton(onClick = onDelete) { CareIcon(R.drawable.ic_lucide_trash, "Удалить") }
             }
         }
     }
@@ -213,7 +217,7 @@ fun ReminderEditor(initial: Reminder, speaker: Speaker, onDismiss: () -> Unit, o
                                 .background(if (r.icon == e) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                                 .clickable { r = r.copy(icon = e) },
                             contentAlignment = Alignment.Center,
-                        ) { Text(e, fontSize = 28.sp) }
+                        ) { ReminderSymbol(e, Modifier.size(28.dp), symbolLabel(e)) }
                     }
                 }
 
@@ -223,7 +227,7 @@ fun ReminderEditor(initial: Reminder, speaker: Speaker, onDismiss: () -> Unit, o
                     placeholder = { Text("Мама, пора выпить синюю таблетку от давления. Она лежит на кухне у чайника.") },
                     minLines = 3, modifier = Modifier.fillMaxWidth())
                 OutlinedButton(onClick = { speaker.speak(r.speechText()) }, enabled = r.speechText().isNotBlank()) {
-                    Text("🔊 Прослушать, как прозвучит")
+                    Text("Прослушать, как прозвучит")
                 }
 
                 Text("Время", style = MaterialTheme.typography.labelLarge)

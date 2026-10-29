@@ -14,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.carelink.app.R
+import com.carelink.app.ui.common.CareIcon
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -58,12 +60,12 @@ fun SettingsTab(fid: String, family: Family?, prefs: Prefs, onLogout: () -> Unit
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // ── БЛОК 1. Сопряжение по одноразовому коду ──
-        if (Repo.localMode) SectionCard("📱 Режим одного телефона") {
+        if (Repo.localMode) SectionCard("Режим одного телефона") {
             Text("Напоминания и настройки сохраняются здесь. Сопряжение с другим телефоном недоступно.")
             Text("Переход к подопечному — кнопкой вверху экрана. Обратно — «Для близких» с вводом PIN (изначально 0000).")
         } else PairingSection(fid, family)
 
-        if (Repo.localMode) SectionCard("📊 Демонстрационные данные") {
+        if (Repo.localMode) SectionCard("Демонстрационные данные") {
             Text("10 примеров дел и история за 7 дней. Примеры не запускают уведомления. Ваши записи сохранятся при удалении примеров.")
             OutlinedButton(onClick = {
                 com.carelink.app.data.LocalStore.addExamples()
@@ -115,7 +117,7 @@ fun SettingsTab(fid: String, family: Family?, prefs: Prefs, onLogout: () -> Unit
             OutlinedButton(onClick = {
                 val name = f.childName.ifBlank { "Мама" }
                 speaker.speak("$name, напоминание. Пора выпить таблетки.", f.speechRate.toFloat())
-            }) { Text("🔊 Проверить голос") }
+            }) { Text("Проверить голос") }
             LabeledSlider("Размер текста", f.fontScale.toFloat(), 1.0f..1.8f, 7,
                 { "${(it * 100).roundToInt()}%" }) { f = f.copy(fontScale = (it * 10).roundToInt() / 10.0) }
             Field("PIN для выхода из детского режима", f.exitPin, KeyboardType.NumberPassword) {
@@ -128,14 +130,14 @@ fun SettingsTab(fid: String, family: Family?, prefs: Prefs, onLogout: () -> Unit
             Text("Ваш номер добавляется автоматически.", style = MaterialTheme.typography.bodySmall)
             contacts.forEachIndexed { i, c ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(c.emoji, fontSize = 24.sp)
+                    CareIcon(R.drawable.ic_lucide_user, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(c.name)
                         Text(c.phone, style = MaterialTheme.typography.bodySmall)
                     }
                     IconButton(onClick = { contacts = contacts.filterIndexed { j, _ -> j != i } }) {
-                        Icon(Icons.Default.Delete, "Удалить")
+                        CareIcon(R.drawable.ic_lucide_trash, "Удалить")
                     }
                 }
             }

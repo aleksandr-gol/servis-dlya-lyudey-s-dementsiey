@@ -20,6 +20,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.carelink.app.R
+import com.carelink.app.ui.common.CareIcon
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -53,7 +55,7 @@ fun ChatScreen(fid: String, me: Role, family: Family?, modifier: Modifier = Modi
             Text("Чат между телефонами требует сервера. Сейчас можно позвонить или написать обычное SMS через приложение телефона.")
             if (phone.isBlank()) Text("Добавьте номер близкого или подопечного в настройках режима для близких.")
             else {
-                Button(onClick = { Comm.call(ctx, phone) }) { Text("📞 Позвонить") }
+                Button(onClick = { Comm.call(ctx, phone) }) { CareIcon(R.drawable.ic_lucide_phone, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Позвонить") }
                 OutlinedButton(onClick = { Comm.sms(ctx, phone) }) { Text("✉ Написать SMS") }
             }
         }
@@ -107,7 +109,7 @@ fun ChatScreen(fid: String, me: Role, family: Family?, modifier: Modifier = Modi
         val childPhone = family?.childPhone.orEmpty()
         if (!isChild && childPhone.isNotBlank()) {
             Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = { Comm.call(ctx, childPhone) }, label = { Text("📞 Позвонить") })
+                AssistChip(onClick = { Comm.call(ctx, childPhone) }, label = { CareIcon(R.drawable.ic_lucide_phone, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Позвонить") })
                 AssistChip(onClick = { Comm.sms(ctx, childPhone) }, label = { Text("✉️ SMS") })
             }
         }
@@ -181,7 +183,7 @@ private fun Bubble(m: ChatMessage, mine: Boolean, big: Boolean, onSpeak: () -> U
                 Text(fmtTime(m.ts), fontSize = 12.sp, color = fg.copy(alpha = 0.7f))
                 if (!mine) {
                     Spacer(Modifier.width(8.dp))
-                    Text("🔊", Modifier.clickable(onClick = onSpeak).padding(4.dp), fontSize = if (big) 24.sp else 16.sp)
+                    CareIcon(R.drawable.ic_lucide_volume_2, "Прослушать сообщение", Modifier.clickable(onClick = onSpeak).padding(12.dp).size(24.dp))
                 }
             }
         }

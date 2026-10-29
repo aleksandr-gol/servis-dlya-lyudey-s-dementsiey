@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import com.carelink.app.R
+import com.carelink.app.ui.common.CareIcon
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
@@ -36,7 +38,7 @@ fun ParentHome(fid: String, prefs: Prefs, onOpenChild: (() -> Unit)? = null, onL
     var tab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(family) { family?.let { prefs.saveFamily(it) } }
 
-    val tabs = listOf(Icons.Default.DateRange to "Дела", Icons.Default.List to "История", Icons.Default.Phone to if (Repo.localMode) "Связь" else "Чат", Icons.Default.Settings to "Настройки")
+    val tabs = listOf(R.drawable.ic_lucide_calendar_days to "Дела", R.drawable.ic_lucide_list_checks to "История", R.drawable.ic_lucide_phone to if (Repo.localMode) "Связь" else "Чат", R.drawable.ic_lucide_settings to "Настройки")
 
     Scaffold(
         // ── БЛОК 1. Шапка ──
@@ -52,7 +54,7 @@ fun ParentHome(fid: String, prefs: Prefs, onOpenChild: (() -> Unit)? = null, onL
                 actions = {
                     val phone = family?.childPhone.orEmpty()
                     if (phone.isNotBlank()) {
-                        IconButton(onClick = { Comm.call(ctx, phone) }) { Icon(Icons.Default.Phone, "Позвонить") }
+                        IconButton(onClick = { Comm.call(ctx, phone) }) { CareIcon(R.drawable.ic_lucide_phone, "Позвонить") }
                     }
                 },
             )
@@ -70,7 +72,7 @@ fun ParentHome(fid: String, prefs: Prefs, onOpenChild: (() -> Unit)? = null, onL
                 tabs.forEachIndexed { i, (symbol, title) ->
                     NavigationBarItem(
                         selected = tab == i, onClick = { tab = i },
-                        icon = { Icon(symbol, null) },
+                        icon = { CareIcon(symbol) },
                         label = { Text(title, maxLines = 1) },
                     )
                 }
