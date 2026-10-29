@@ -37,6 +37,7 @@ import com.carelink.app.data.Repo
 import com.carelink.app.tts.Speaker
 import com.carelink.app.tts.rememberSpeaker
 import com.carelink.app.ui.common.EmptyHint
+import com.carelink.app.ui.common.NatureHeading
 import com.carelink.app.ui.common.PermissionCenter
 import com.carelink.app.util.DAY_MS
 import com.carelink.app.util.DAY_NAMES
@@ -69,13 +70,14 @@ fun RemindersTab(fid: String) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Напоминания", style = MaterialTheme.typography.headlineMedium)
-                    Text("${reminders.count { it.active }} активных · всё под рукой", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                NatureHeading("Ваш план", "Важное —\nрядом.", "${reminders.count { it.active }} активных напоминаний")
+            }
+            item {
+                Text("Напоминания", style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
             }
             if (Repo.localMode && reminders.any { com.carelink.app.data.DemoData.isDemo(it.id) }) {
-                item { Text("Примеры не запускают будильники. Нажмите «Сейчас» для проверки или создайте своё напоминание.", style = MaterialTheme.typography.bodySmall) }
+                item { Text("Примеры без будильников. «Сейчас» — проверка напоминания.", style = MaterialTheme.typography.bodySmall) }
             }
             item { PermissionCenter(forChild = Repo.localMode) }
             if (reminders.isEmpty()) {
@@ -150,7 +152,7 @@ private fun ReminderCard(
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(r.timeText, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(r.timeText, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                     Text(r.title, style = MaterialTheme.typography.titleMedium)
                     Text("${scheduleText(r)}${if (past) " (прошло)" else ""}",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

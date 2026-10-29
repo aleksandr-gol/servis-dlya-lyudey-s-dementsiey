@@ -31,6 +31,7 @@ import com.carelink.app.tts.Speaker
 import com.carelink.app.tts.rememberSpeaker
 import com.carelink.app.ui.chat.ChatScreen
 import com.carelink.app.ui.common.PermissionCenter
+import com.carelink.app.ui.common.NaturePanel
 import com.carelink.app.ui.theme.CareColors
 import com.carelink.app.ui.theme.CareTheme
 import com.carelink.app.util.*
@@ -169,18 +170,11 @@ private fun ClockCard(now: Long, name: String, onLongPress: () -> Unit) {
         else -> "Доброй ночи"
     }
     val onLong by rememberUpdatedState(onLongPress)
-    Card(
-        Modifier.fillMaxWidth().pointerInput(Unit) { detectTapGestures(onLongPress = { onLong() }) },
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(if (name.isNotBlank()) "$greet, $name!" else "$greet!", fontSize = 22.sp, textAlign = TextAlign.Center)
-            Text(fmtTime(now), fontSize = 72.sp, fontWeight = FontWeight.Medium)
-            Text(fmtLongDate(now), fontSize = 22.sp, textAlign = TextAlign.Center)
-        }
+    NaturePanel(Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onLong() }) }) {
+        Text(if (name.isNotBlank()) "$greet, $name!" else "$greet!", style = MaterialTheme.typography.titleLarge)
+        Text(fmtTime(now), fontSize = 72.sp, fontWeight = FontWeight.Normal,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+        Text(fmtLongDate(now), fontSize = 21.sp)
     }
 }
 

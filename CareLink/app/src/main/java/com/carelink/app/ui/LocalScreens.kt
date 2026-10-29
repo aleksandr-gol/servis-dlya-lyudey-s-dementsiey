@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.carelink.app.data.*
 import com.carelink.app.ui.parent.ParentHome
+import com.carelink.app.ui.common.NatureHeading
 import com.carelink.app.ui.child.ChildHome
 
 /** БЛОК: выбор режима на одном устройстве, без входа и сопряжения. */
@@ -34,15 +35,13 @@ fun LocalRoot(prefs: Prefs) {
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
             ) {
-                Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                    Icon(Icons.Default.Favorite, null, Modifier.padding(20.dp).size(36.dp), tint = MaterialTheme.colorScheme.primary)
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Рядом", style = MaterialTheme.typography.displaySmall)
-                    Text("Забота в простых вещах", style = MaterialTheme.typography.titleLarge)
-                    Text("Напоминания на каждый день и связь с близкими. Выберите, как вы хотите пользоваться приложением.",
+                    Text("МАЛЕНЬКИЕ ДЕЛА. БОЛЬШАЯ ЗАБОТА.", style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                NatureHeading("Каждый день", "Спокойнее вам.\nТеплее близким.", "Дела, которые важно помнить. Люди, с которыми хочется быть рядом.")
+                Text("С чего начнём?", style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(8.dp))
                 ModeCard("Для близких", "Настроить напоминания и контакты", true) { choose(Role.PARENT) }
                 ModeCard("Для себя", "Посмотреть дела и позвонить близким", false) { choose(Role.CHILD) }

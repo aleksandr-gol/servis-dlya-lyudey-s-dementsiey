@@ -15,6 +15,7 @@ import com.carelink.app.data.EventStatus
 import com.carelink.app.data.ReminderEvent
 import com.carelink.app.data.Repo
 import com.carelink.app.ui.common.EmptyHint
+import com.carelink.app.ui.common.NatureHeading
 import com.carelink.app.ui.theme.CareColors
 import com.carelink.app.util.fmtDateTime
 import com.carelink.app.util.startOfDay
@@ -36,6 +37,7 @@ fun HistoryTab(fid: String) {
     val percent = if (done + missed == 0) 0 else done * 100 / (done + missed)
 
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { NatureHeading("История", "Каждый шаг\nимеет значение.", "Выполнение дел и ответы на напоминания") }
         if (events.any { com.carelink.app.data.DemoData.isDemo(it.id) }) {
             item { Text("Включены демонстрационные данные · записи помечены «пример»", style = MaterialTheme.typography.bodySmall) }
         }

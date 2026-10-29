@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -43,7 +45,7 @@ fun ParentHome(fid: String, prefs: Prefs, onOpenChild: (() -> Unit)? = null, onL
             TopAppBar(
                 title = {
                     Column {
-                        Text(family?.childName?.takeIf { it.isNotBlank() } ?: "Мой близкий", fontWeight = FontWeight.Bold)
+                        Text(family?.childName?.takeIf { it.isNotBlank() } ?: "Мой близкий", style = MaterialTheme.typography.titleLarge)
                         Text(if (Repo.localMode) "Рядом · забота каждый день" else statusLine(family), style = MaterialTheme.typography.bodySmall)
                     }
                 },
@@ -64,7 +66,7 @@ fun ParentHome(fid: String, prefs: Prefs, onOpenChild: (() -> Unit)? = null, onL
         },
         // ── БЛОК 2. Вкладки ──
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+            NavigationBar(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(24.dp)), containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
                 tabs.forEachIndexed { i, (symbol, title) ->
                     NavigationBarItem(
                         selected = tab == i, onClick = { tab = i },
