@@ -1,0 +1,13 @@
+*.iml
+.gradle/
+.idea/
+.kotlin/
+local.properties
+build/
+app/build/
+captures/
+.cxx/
+functions/node_modules/
+app/google-services.json
+.build-tmp/
+*.apk

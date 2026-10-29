@@ -11,3 +11,8 @@ Desktop.ini
 # Временные файлы
 *.tmp
 ~$*
+
+# Локальный кэш сборки и экспорт переписки
+.gradle-user/
+chat_reference.txt
+github-repository.png

@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// ═══════════════════════════════════════════════════════════════════════
+// Правила безопасности Firestore.
+// • Семья видна только родителю (uid == familyId) и привязанному ребёнку.
+// • Напоминания меняет только родитель — ребёнок лишь читает.
+// • Ребёнок может обновить в документе семьи только «был в сети» и push-токен.
+// • События (история) создаёт только ребёнок; изменить их нельзя.
+// • Одноразовые коды недоступны клиентам — только облачным функциям.
+// ═══════════════════════════════════════════════════════════════════════
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function famData(fid) { return get(/databases/$(database)/documents/families/$(fid)).data; }
+    function isParent(fid) { return signedIn() && request.auth.uid == fid; }
+    function isChild(fid) { return signedIn() && famData(fid).get('childUid', null) == request.auth.uid; }
+    function isMember(fid) { return isParent(fid) || isChild(fid); }
+
+    match /families/{fid} {
+      allow read: if isParent(fid)
+        || (signedIn() && resource.data.get('childUid', null) == request.auth.uid);
+      allow create: if isParent(fid) && request.resource.data.parentUid == request.auth.uid;
+      allow update: if (isParent(fid) && request.resource.data.parentUid == resource.data.parentUid)
+        || (signedIn() && resource.data.get('childUid', null) == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['childLastSeen', 'childFcmToken']));
+      allow delete: if false;
+
+      match /reminders/{rid} {
+        allow read: if isMember(fid);
+        allow write: if isParent(fid);
+      }
+
+      match /events/{eid} {
+        allow read: if isMember(fid);
+        allow create: if isChild(fid);
+        allow update, delete: if false;
+      }
+
+      match /messages/{mid} {
+        allow read: if isMember(fid);
+        allow create: if (isParent(fid) && request.resource.data.from == 'parent')
+          || (isChild(fid) && request.resource.data.from == 'child');
+        allow update, delete: if false;
+      }
+    }
+
+    // Всё остальное (pairingCodes, pairingAttempts) — закрыто
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
