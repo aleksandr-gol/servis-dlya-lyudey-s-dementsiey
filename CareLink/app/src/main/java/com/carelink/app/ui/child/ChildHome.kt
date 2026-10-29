@@ -100,7 +100,7 @@ fun ChildHome(fid: String, prefs: Prefs, onOpenParent: (() -> Unit)? = null, onE
                     now = System.currentTimeMillis()
                 }
 
-                Text("Позвонить", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text("Близкие на связи", fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                 val callTargets = buildList {
                     fam?.let { if (it.parentPhone.isNotBlank()) add(Contact(it.parentName.ifBlank { "Близкий" }, it.parentPhone, "❤️")) }
                     addAll(fam?.contacts.orEmpty())
@@ -111,13 +111,13 @@ fun ChildHome(fid: String, prefs: Prefs, onOpenParent: (() -> Unit)? = null, onE
                 Button(
                     onClick = { showChat = true },
                     modifier = Modifier.fillMaxWidth().height(80.dp), shape = RoundedCornerShape(20.dp),
-                ) { Text(if (Repo.localMode) "📞  Связь с близкими" else "💬  Сообщения", fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+                ) { Text(if (Repo.localMode) "Связь с близкими" else "💬  Сообщения", fontSize = 24.sp, fontWeight = FontWeight.Bold) }
 
                 Button(
                     onClick = { showSos = true },
                     modifier = Modifier.fillMaxWidth().height(96.dp), shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = CareColors.Sos),
-                ) { Text("🆘  Мне нужна помощь", fontSize = 26.sp, fontWeight = FontWeight.Bold) }
+                ) { Text("Мне нужна помощь", fontSize = 26.sp, fontWeight = FontWeight.Bold) }
                 Spacer(Modifier.height(16.dp))
             }
         }
@@ -172,13 +172,13 @@ private fun ClockCard(now: Long, name: String, onLongPress: () -> Unit) {
     Card(
         Modifier.fillMaxWidth().pointerInput(Unit) { detectTapGestures(onLongPress = { onLong() }) },
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
     ) {
         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(if (name.isNotBlank()) "$greet, $name!" else "$greet!", fontSize = 22.sp, textAlign = TextAlign.Center)
-            Text(fmtTime(now), fontSize = 72.sp, fontWeight = FontWeight.Bold)
+            Text(fmtTime(now), fontSize = 72.sp, fontWeight = FontWeight.Medium)
             Text(fmtLongDate(now), fontSize = 22.sp, textAlign = TextAlign.Center)
         }
     }

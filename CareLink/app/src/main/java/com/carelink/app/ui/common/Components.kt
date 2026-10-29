@@ -34,7 +34,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 @Composable
 fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             content()
         }
@@ -104,12 +104,20 @@ fun PermissionCenter(forChild: Boolean) {
     val items = remember(tick, forChild) { missingPermissions(ctx, forChild) }
     if (items.isEmpty()) return
 
+    var expanded by remember { mutableStateOf(false) }
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("⚙️ Нужна разовая настройка", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Настройка напоминаний", style = MaterialTheme.typography.titleMedium)
+                    Text("Разрешений: ${items.size}", style = MaterialTheme.typography.bodySmall)
+                }
+                TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Свернуть" else "Настроить") }
+            }
+            if (expanded) {
             Text(
                 if (forChild) "Попросите близкого нажать эти кнопки — без них напоминания могут не прийти."
                 else "Разрешите уведомления, чтобы сразу узнавать о пропусках и сообщениях.",
@@ -124,6 +132,7 @@ fun PermissionCenter(forChild: Boolean) {
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(item.title) }
+            }
             }
         }
     }

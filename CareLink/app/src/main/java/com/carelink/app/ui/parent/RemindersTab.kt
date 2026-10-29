@@ -68,6 +68,12 @@ fun RemindersTab(fid: String) {
             contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Напоминания", style = MaterialTheme.typography.headlineMedium)
+                    Text("${reminders.count { it.active }} активных · всё под рукой", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             if (Repo.localMode && reminders.any { com.carelink.app.data.DemoData.isDemo(it.id) }) {
                 item { Text("Примеры не запускают будильники. Нажмите «Сейчас» для проверки или создайте своё напоминание.", style = MaterialTheme.typography.bodySmall) }
             }
@@ -139,11 +145,14 @@ private fun ReminderCard(
     Card(Modifier.fillMaxWidth().alpha(if (r.active && !past) 1f else 0.55f)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(r.icon, fontSize = 36.sp)
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Text(r.icon, fontSize = 28.sp, modifier = Modifier.padding(12.dp))
+                }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(r.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("${r.timeText} · ${scheduleText(r)}${if (past) " (прошло)" else ""}",
+                    Text(r.timeText, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(r.title, style = MaterialTheme.typography.titleMedium)
+                    Text("${scheduleText(r)}${if (past) " (прошло)" else ""}",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = r.active, onCheckedChange = onToggle)
@@ -151,10 +160,9 @@ private fun ReminderCard(
             if (r.text.isNotBlank()) {
                 Text("«${r.text}»", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
             }
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onListen) { Text("🔊 Прослушать") }
-                TextButton(onClick = onNow) { Text("⚡ Сейчас") }
+            FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onListen) { Text("Прослушать") }
+                TextButton(onClick = onNow) { Text("Сейчас") }
                 IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, "Изменить") }
                 IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, "Удалить") }
             }

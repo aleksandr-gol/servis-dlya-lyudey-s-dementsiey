@@ -4,7 +4,7 @@ package com.carelink.app.ui.parent
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,7 +34,7 @@ fun ParentHome(fid: String, prefs: Prefs, onOpenChild: (() -> Unit)? = null, onL
     var tab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(family) { family?.let { prefs.saveFamily(it) } }
 
-    val tabs = listOf("⏰" to "Напоминания", "📋" to "История", "💬" to if (Repo.localMode) "Связь" else "Чат", "⚙️" to "Настройки")
+    val tabs = listOf(Icons.Default.DateRange to "Дела", Icons.Default.List to "История", Icons.Default.Phone to if (Repo.localMode) "Связь" else "Чат", Icons.Default.Settings to "Настройки")
 
     Scaffold(
         // ── БЛОК 1. Шапка ──
@@ -43,8 +43,8 @@ fun ParentHome(fid: String, prefs: Prefs, onOpenChild: (() -> Unit)? = null, onL
             TopAppBar(
                 title = {
                     Column {
-                        Text(family?.childName?.takeIf { it.isNotBlank() } ?: "Подопечный", fontWeight = FontWeight.Bold)
-                        Text(if (Repo.localMode) "На этом телефоне · без регистрации" else statusLine(family), style = MaterialTheme.typography.bodySmall)
+                        Text(family?.childName?.takeIf { it.isNotBlank() } ?: "Мой близкий", fontWeight = FontWeight.Bold)
+                        Text(if (Repo.localMode) "Рядом · забота каждый день" else statusLine(family), style = MaterialTheme.typography.bodySmall)
                     }
                 },
                 actions = {
@@ -58,17 +58,17 @@ fun ParentHome(fid: String, prefs: Prefs, onOpenChild: (() -> Unit)? = null, onL
                 FilledTonalButton(
                     onClick = open,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp).heightIn(min = 48.dp),
-                ) { Text("Открыть экран подопечного →") }
+                ) { Text("Перейти на экран близкого  →") }
             }
             }
         },
         // ── БЛОК 2. Вкладки ──
         bottomBar = {
-            NavigationBar {
-                tabs.forEachIndexed { i, (emoji, title) ->
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+                tabs.forEachIndexed { i, (symbol, title) ->
                     NavigationBarItem(
                         selected = tab == i, onClick = { tab = i },
-                        icon = { Text(emoji, fontSize = 20.sp) },
+                        icon = { Icon(symbol, null) },
                         label = { Text(title, maxLines = 1) },
                     )
                 }
