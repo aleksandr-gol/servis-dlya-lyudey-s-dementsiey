@@ -136,6 +136,29 @@ object ReminderScheduler {
         p.scheduledIds = ids
     }
 
+    // Android removes pending alarms on reboot. Recreate the current phase only.
+    fun restoreFollowUps(ctx: Context) {
+        val p = Prefs(ctx)
+        val now = System.currentTimeMillis()
+        for (r in p.reminders) {
+            val count = p.pendingCount(r.id) ?: continue
+            val due = p.deadline(r.id)
+            when {
+                due < 0 -> scheduleSnooze(ctx, r.id, count, maxOf(-due, now + 1000))
+                due == 0L -> {
+                    val fallback = now + p.missAfterMinutes * 60_000L
+                    p.setPending(r.id, count, fallback)
+                    scheduleMissedCheck(ctx, r.id, fallback)
+                }
+                due <= now -> ReminderFlow.missed(ctx, r.id)
+                else -> {
+                    scheduleMissedCheck(ctx, r.id, due)
+                    Notifications.showReminder(ctx, r, count < p.maxSnoozes, p.snoozeMinutes)
+                }
+            }
+        }
+    }
+
     private fun dropReminder(ctx: Context, p: Prefs, id: String) {
         cancelAll(ctx, id)
         p.removePending(id)

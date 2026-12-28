@@ -19,7 +19,8 @@ import com.carelink.app.ui.common.EmptyHint
 import com.carelink.app.ui.common.NatureHeading
 import com.carelink.app.ui.theme.CareColors
 import com.carelink.app.util.fmtDateTime
-import com.carelink.app.util.startOfDay
+import com.carelink.app.data.summarizeHistory
+import kotlinx.coroutines.delay
 
 // ═══════════════════════════════════════════════════════════════════════
 // БЛОК 1. Вкладка «История»: сводка за сегодня
@@ -28,14 +29,14 @@ import com.carelink.app.util.startOfDay
 @Composable
 fun HistoryTab(fid: String) {
     val events by remember(fid) { Repo.eventsFlow(fid) }.collectAsState(initial = emptyList())
-    val today = events.filter { it.ts >= startOfDay() }
-    val weekStart = java.util.Calendar.getInstance().apply {
-        timeInMillis = startOfDay(); add(java.util.Calendar.DAY_OF_YEAR, -6)
-    }.timeInMillis
-    val week = events.filter { it.ts >= weekStart && it.ts <= System.currentTimeMillis() }
-    val done = week.count { it.status == EventStatus.CONFIRMED }
-    val missed = week.count { it.status == EventStatus.MISSED }
-    val percent = if (done + missed == 0) 0 else done * 100 / (done + missed)
+    // Обновляем границы суток, даже если на экране не появилось новых ответов.
+    val now by produceState(System.currentTimeMillis(), events) {
+        while (true) {
+            value = System.currentTimeMillis()
+            delay(60_000L - value % 60_000L)
+        }
+    }
+    val (today, week) = summarizeHistory(events, now)
 
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { NatureHeading("История", "Каждый шаг\nимеет значение.", "Выполнение дел и ответы на напоминания") }
@@ -46,10 +47,10 @@ fun HistoryTab(fid: String) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("За последние 7 дней", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("$percent% выполнено", style = MaterialTheme.typography.headlineMedium, color = CareColors.Done)
-                    LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
-                    Text("Выполнено: $done · Пропущено: $missed")
-                    Text("Откладываний: ${week.count { it.status == EventStatus.SNOOZED }}", style = MaterialTheme.typography.bodySmall)
+                    Text("${week.percent}% выполнено", style = MaterialTheme.typography.headlineMedium, color = CareColors.Done)
+                    LinearProgressIndicator(progress = { week.percent / 100f }, modifier = Modifier.fillMaxWidth())
+                    Text("Выполнено: ${week.done} · Пропущено: ${week.missed}")
+                    Text("Откладываний: ${week.snoozed}", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -59,9 +60,9 @@ fun HistoryTab(fid: String) {
                     Text("Сегодня", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        Stat("✅", today.count { it.status == EventStatus.CONFIRMED }, "выполнено")
-                        Stat("⏰", today.count { it.status == EventStatus.SNOOZED }, "отложено")
-                        Stat("⚠️", today.count { it.status == EventStatus.MISSED }, "пропущено")
+                        Stat("✅", today.done, "выполнено")
+                        Stat("⏰", today.snoozed, "отложено")
+                        Stat("⚠️", today.missed, "пропущено")
                     }
                 }
             }

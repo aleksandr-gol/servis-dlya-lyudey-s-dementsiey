@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
         val prefs = Prefs(this)
         setContent {
             CareTheme {
-                if (CareApp.firebaseReady) AppRoot(prefs) else LocalRoot(prefs)
+                if (CareApp.firebaseReady) AppRoot(prefs) else LocalRoot()
             }
         }
     }

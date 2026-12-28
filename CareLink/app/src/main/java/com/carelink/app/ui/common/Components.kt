@@ -146,7 +146,20 @@ private fun missingPermissions(ctx: Context, forChild: Boolean): List<PermItem> 
     if (Build.VERSION.SDK_INT >= 33 && !granted(ctx, Manifest.permission.POST_NOTIFICATIONS)) {
         add(PermItem("Разрешить уведомления", PermAction.Runtime(Manifest.permission.POST_NOTIFICATIONS)))
     }
+    val manager = ctx.getSystemService(NotificationManager::class.java)
+    if (Build.VERSION.SDK_INT < 33 && !manager.areNotificationsEnabled()) {
+        add(PermItem("Включить уведомления", PermAction.OpenSettings(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))))
+    }
     if (!forChild) return@buildList
+    val channel = com.carelink.app.reminder.Notifications.CH_REMINDERS
+    val importance = manager.getNotificationChannel(channel)?.importance
+    if (importance != null && importance < NotificationManager.IMPORTANCE_HIGH) {
+        add(PermItem("Включить всплывающие напоминания", PermAction.OpenSettings(
+            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, channel))))
+    }
     if (Build.VERSION.SDK_INT >= 31 && !ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()) {
         add(PermItem("Разрешить точные будильники",
             PermAction.OpenSettings(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg))))

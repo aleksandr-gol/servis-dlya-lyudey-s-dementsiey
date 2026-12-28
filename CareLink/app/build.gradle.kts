@@ -24,8 +24,10 @@ android {
         applicationId = "com.carelink.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
+        if (providers.gradleProperty("localQa").isPresent) applicationIdSuffix = ".qa"
+        testInstrumentationRunner = "com.carelink.app.LocalChecks"
     }
 
     buildTypes {

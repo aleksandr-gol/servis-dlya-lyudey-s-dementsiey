@@ -38,7 +38,7 @@ fun ParentHome(fid: String, prefs: Prefs, onOpenChild: (() -> Unit)? = null, onL
     var tab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(family) { family?.let { prefs.saveFamily(it) } }
 
-    val tabs = listOf(R.drawable.ic_lucide_calendar_days to "Дела", R.drawable.ic_lucide_list_checks to "История", R.drawable.ic_lucide_phone to if (Repo.localMode) "Связь" else "Чат", R.drawable.ic_lucide_settings to "Настройки")
+    val tabs = listOf(R.drawable.ic_lucide_calendar_days to "Дела", R.drawable.ic_lucide_list_checks to "История", R.drawable.ic_lucide_phone to "Чат", R.drawable.ic_lucide_settings to "Настройки")
 
     Scaffold(
         // ── БЛОК 1. Шапка ──

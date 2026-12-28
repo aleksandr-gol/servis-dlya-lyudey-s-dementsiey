@@ -46,13 +46,14 @@ import com.carelink.app.ui.common.PermissionCenter
 import com.carelink.app.util.DAY_MS
 import com.carelink.app.util.DAY_NAMES
 import com.carelink.app.util.fmtDate
+import com.carelink.app.data.DemoData
 import java.util.Calendar
 
 private val ICONS = listOf("💊", "🍽️", "💧", "🚶", "😴", "🩺", "📞", "🚿", "🦷", "🧥", "🐱", "🗑️", "🔑", "⭐")
 
 // ═══════════════════════════════════════════════════════════════════════
 // БЛОК 1. Вкладка «Напоминания»: список, включение/выключение,
-// прослушивание озвучки, «⚡ Сейчас» (отправить немедленно), правка, удаление.
+// прослушивание озвучки, «Сейчас» (через минуту), правка, удаление.
 // ═══════════════════════════════════════════════════════════════════════
 @Composable
 fun RemindersTab(fid: String) {
@@ -74,13 +75,13 @@ fun RemindersTab(fid: String) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                NatureHeading("Ваш план", "Важное —\nрядом.", "${reminders.count { it.active }} активных напоминаний")
+                NatureHeading("Ваш план", "Важное —\nрядом.", "Активных напоминаний · ${reminders.count { it.active && (!it.oneTime || it.dateMillis > System.currentTimeMillis()) }}")
             }
             item {
                 Text("Напоминания", style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
             }
-            if (Repo.localMode && reminders.any { com.carelink.app.data.DemoData.isDemo(it.id) }) {
+            if (Repo.localMode && reminders.any { DemoData.isDemo(it.id) }) {
                 item { Text("Примеры без будильников. «Сейчас» — проверка напоминания.", style = MaterialTheme.typography.bodySmall) }
             }
             item { PermissionCenter(forChild = Repo.localMode) }
@@ -198,7 +199,7 @@ fun ReminderEditor(initial: Reminder, speaker: Speaker, onDismiss: () -> Unit, o
     val dateCal = remember {
         Calendar.getInstance().apply { if (initial.oneTime && initial.dateMillis > 0) timeInMillis = initial.dateMillis }
     }
-    var dateLabel by remember { mutableStateOf(fmtDate(dateCal.timeInMillis)) }
+    var dateLabel by remember { mutableStateOf(editorDateLabel(dateCal)) }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxWidth(0.95f).fillMaxHeight(0.92f), shape = RoundedCornerShape(24.dp)) {
@@ -208,6 +209,11 @@ fun ReminderEditor(initial: Reminder, speaker: Speaker, onDismiss: () -> Unit, o
             ) {
                 Text(if (initial.id.isBlank()) "Новое напоминание" else "Изменить напоминание",
                     style = MaterialTheme.typography.headlineSmall)
+
+                if (DemoData.isDemo(initial.id)) {
+                    Text("Это пример без будильника. Для проверки используйте «Сейчас» в карточке дела.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
 
                 Text("Значок", style = MaterialTheme.typography.labelLarge)
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
@@ -256,7 +262,7 @@ fun ReminderEditor(initial: Reminder, speaker: Speaker, onDismiss: () -> Unit, o
                 if (mode == 2) {
                     OutlinedButton(onClick = {
                         DatePickerDialog(ctx, { _, y, m, d ->
-                            dateCal.set(y, m, d); dateLabel = fmtDate(dateCal.timeInMillis)
+                            dateCal.set(y, m, d); dateLabel = editorDateLabel(dateCal)
                         }, dateCal.get(Calendar.YEAR), dateCal.get(Calendar.MONTH), dateCal.get(Calendar.DAY_OF_MONTH)).show()
                     }) { Text("📅 $dateLabel") }
                 }
@@ -266,16 +272,31 @@ fun ReminderEditor(initial: Reminder, speaker: Speaker, onDismiss: () -> Unit, o
                     Switch(checked = r.speak, onCheckedChange = { r = r.copy(speak = it) })
                 }
 
-                val valid = r.title.isNotBlank() && (mode != 1 || r.days.isNotEmpty())
+                val candidate = finalize(r, mode, dateCal)
+                val past = mode == 2 && candidate.dateMillis <= System.currentTimeMillis()
+                if (mode == 1 && r.days.isEmpty()) {
+                    Text("Выберите хотя бы один день недели.", color = MaterialTheme.colorScheme.error)
+                } else if (past) {
+                    Text("Выберите дату и время в будущем.", color = MaterialTheme.colorScheme.error)
+                }
+                val valid = r.title.isNotBlank() && (mode != 1 || r.days.isNotEmpty()) && !past
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = onDismiss) { Text("Отмена") }
                     Spacer(Modifier.width(8.dp))
-                    Button(enabled = valid, onClick = { onSave(finalize(r, mode, dateCal)) }) { Text("Сохранить") }
+                    Button(enabled = valid, onClick = {
+                        if (candidate.oneTime && candidate.dateMillis <= System.currentTimeMillis()) {
+                            Toast.makeText(ctx, "Выберите дату и время в будущем", Toast.LENGTH_SHORT).show()
+                        } else {
+                            onSave(candidate)
+                        }
+                    }) { Text("Сохранить") }
                 }
             }
         }
     }
 }
+
+private fun editorDateLabel(date: Calendar) = "${fmtDate(date.timeInMillis)} ${date.get(Calendar.YEAR)}"
 
 private fun finalize(r: Reminder, mode: Int, date: Calendar): Reminder = when (mode) {
     0 -> r.copy(days = (1..7).toList(), dateMillis = 0L)

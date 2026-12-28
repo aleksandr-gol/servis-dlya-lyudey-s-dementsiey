@@ -26,10 +26,12 @@ class Speaker(
 
     private var rate: Float = Prefs(context).speechRate
     @Volatile private var ready = false
-    private val queue = mutableListOf<String>()
+    private var queued: String? = null
+    private var closed = false
     private val tts = TextToSpeech(context.applicationContext, this) // создаётся последним
 
-    override fun onInit(status: Int) {
+    @Synchronized override fun onInit(status: Int) {
+        if (closed) return
         if (status != TextToSpeech.SUCCESS) { onFinished?.invoke(); return }
         val ru = Locale("ru", "RU")
         if (tts.isLanguageAvailable(ru) >= TextToSpeech.LANG_AVAILABLE) tts.language = ru
@@ -48,22 +50,24 @@ class Speaker(
             override fun onError(utteranceId: String?) { onFinished?.invoke() }
         })
         ready = true
-        synchronized(queue) { queue.forEach(::say); queue.clear() }
+        queued?.let(::say)
+        queued = null
     }
 
     /** Произнести текст. rate — необязательная скорость (для «проверить голос»). */
-    fun speak(text: String, rate: Float? = null) {
+    @Synchronized fun speak(text: String, rate: Float? = null) {
         if (rate != null) this.rate = rate
-        if (ready) say(text) else synchronized(queue) { queue += text }
+        if (closed) return
+        if (ready) say(text) else queued = text
     }
 
     private fun say(text: String) {
         tts.setSpeechRate(rate)
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
+        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID) == TextToSpeech.ERROR) onFinished?.invoke()
     }
 
-    fun stop() { tts.stop() }
-    fun shutdown() { tts.stop(); tts.shutdown() }
+    @Synchronized fun stop() { queued = null; tts.stop() }
+    @Synchronized fun shutdown() { closed = true; stop(); tts.shutdown() }
 
     private companion object { const val UTTERANCE_ID = "carelink_utt" }
 }

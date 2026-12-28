@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.carelink.app.R
@@ -65,13 +67,22 @@ class ReminderAlertActivity : ComponentActivity() {
         val id = i.getStringExtra(ReminderScheduler.EXTRA_ID) ?: return finish()
         val p = Prefs(this)
         val r = p.reminders.firstOrNull { it.id == id } ?: return finish()
-        val count = p.pendingCount(id)
+        val count = p.pendingCount(id) ?: return finish()
+        if (p.deadline(id) < 0) return finish()
         setContent {
+            key(id, count) {
+                LaunchedEffect(Unit) {
+                    while (p.pendingCount(id) == count && p.deadline(id) >= 0) {
+                        kotlinx.coroutines.delay(500)
+                    }
+                    finish()
+                }
+            }
             CareTheme(fontScale = p.fontScale.coerceAtMost(1.4f)) {
                 AlertScreen(
                     r = r,
-                    pending = count != null,
-                    canSnooze = (count ?: 0) < p.maxSnoozes,
+                    pending = true,
+                    canSnooze = count < p.maxSnoozes,
                     snoozeMinutes = p.snoozeMinutes,
                     onSpeak = { SpeakService.start(this, ReminderFlow.buildSpeech(r, p)) },
                     onDone = { ReminderFlow.confirm(this, id); finish() },

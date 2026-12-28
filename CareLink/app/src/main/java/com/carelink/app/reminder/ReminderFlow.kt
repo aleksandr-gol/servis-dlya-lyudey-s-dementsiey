@@ -25,16 +25,18 @@ object ReminderFlow {
     fun fire(ctx: Context, id: String, snoozeCount: Int) {
         val p = Prefs(ctx)
         val r = p.reminders.firstOrNull { it.id == id } ?: return
+        if (!r.active) return
+        if (snoozeCount > 0 && (p.pendingCount(id) != snoozeCount || p.deadline(id) >= 0)) return
         if (snoozeCount == 0) {
+            ReminderScheduler.cancelFollowUps(ctx, id)
             if (r.oneTime) p.markFired(id)
             ReminderScheduler.scheduleNext(ctx, r) // сразу ставим следующее по расписанию
         }
-        if (!r.active) return
-
-        p.setPending(id, snoozeCount)
+        val due = System.currentTimeMillis() + p.missAfterMinutes * 60_000L
+        p.setPending(id, snoozeCount, due)
         Notifications.showReminder(ctx, r, canSnooze = snoozeCount < p.maxSnoozes, snoozeMinutes = p.snoozeMinutes)
         if (r.speak) SpeakService.start(ctx, buildSpeech(r, p))
-        ReminderScheduler.scheduleMissedCheck(ctx, id, System.currentTimeMillis() + p.missAfterMinutes * 60_000L)
+        ReminderScheduler.scheduleMissedCheck(ctx, id, due)
     }
 
     /** Текст для озвучивания: обращение по имени + само напоминание + подсказка */
@@ -63,13 +65,14 @@ object ReminderFlow {
     fun snooze(ctx: Context, id: String) {
         val p = Prefs(ctx)
         val count = p.pendingCount(id) ?: return
-        if (count >= p.maxSnoozes) return
+        if (p.deadline(id) < 0 || count >= p.maxSnoozes) return
         val next = count + 1
-        p.setPending(id, next)
+        val due = System.currentTimeMillis() + p.snoozeMinutes * 60_000L
+        p.setPending(id, next, -due)
         ReminderScheduler.cancelFollowUps(ctx, id)
         Notifications.cancel(ctx, id)
         SpeakService.stop(ctx)
-        ReminderScheduler.scheduleSnooze(ctx, id, next, System.currentTimeMillis() + p.snoozeMinutes * 60_000L)
+        ReminderScheduler.scheduleSnooze(ctx, id, next, due)
         log(ctx, id, EventStatus.SNOOZED, next)
     }
 
@@ -79,6 +82,7 @@ object ReminderFlow {
     // ─────────────────────────────────────────────────────────────────
     fun missed(ctx: Context, id: String) {
         val p = Prefs(ctx)
+        if (p.deadline(id) < 0) return
         val count = p.pendingCount(id) ?: return
         p.removePending(id)
         Notifications.cancel(ctx, id)

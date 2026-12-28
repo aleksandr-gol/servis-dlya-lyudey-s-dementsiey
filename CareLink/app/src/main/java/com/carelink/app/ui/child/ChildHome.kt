@@ -86,6 +86,7 @@ fun ChildHome(fid: String, prefs: Prefs, onOpenParent: (() -> Unit)? = null, onE
 
             // Экран сообщений
             showChat -> Column(Modifier.fillMaxSize()) {
+                androidx.activity.compose.BackHandler { showChat = false }
                 TextButton(onClick = { showChat = false }, modifier = Modifier.padding(8.dp)) {
                     Text("← Назад", fontSize = 22.sp)
                 }
@@ -115,7 +116,7 @@ fun ChildHome(fid: String, prefs: Prefs, onOpenParent: (() -> Unit)? = null, onE
                 Button(
                     onClick = { showChat = true },
                     modifier = Modifier.fillMaxWidth().height(80.dp), shape = RoundedCornerShape(20.dp),
-                ) { Text(if (Repo.localMode) "Связь с близкими" else "💬  Сообщения", fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+                ) { Text(if (Repo.localMode) "Чат и звонки" else "💬  Сообщения", fontSize = 24.sp, fontWeight = FontWeight.Bold) }
 
                 Button(
                     onClick = { showSos = true },
@@ -264,7 +265,7 @@ private fun CallButton(c: Contact) {
 // БЛОК 7. Защита выхода PIN-кодом (его задаёт родитель).
 // ═══════════════════════════════════════════════════════════════════════
 @Composable
-private fun PinDialog(expected: String, onDismiss: () -> Unit, onSwitch: (() -> Unit)? = null, onUnpair: () -> Unit) {
+internal fun PinDialog(expected: String, onDismiss: () -> Unit, onSwitch: (() -> Unit)? = null, onUnpair: () -> Unit) {
     var pin by remember { mutableStateOf("") }
     var unlocked by remember { mutableStateOf(false) }
     var wrongPin by remember { mutableStateOf(false) }

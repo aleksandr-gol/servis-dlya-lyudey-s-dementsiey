@@ -29,6 +29,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.carelink.app.data.ChatMessage
+import com.carelink.app.data.LocalConversation
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.carelink.app.data.Family
 import com.carelink.app.data.Repo
 import com.carelink.app.data.Role
@@ -47,23 +51,11 @@ private val QUICK_REPLIES = listOf("👍 Я в порядке", "💊 Лекар
 // ═══════════════════════════════════════════════════════════════════════
 @Composable
 fun ChatScreen(fid: String, me: Role, family: Family?, modifier: Modifier = Modifier) {
-    if (Repo.localMode) {
-        val ctx = LocalContext.current
-        val phone = if (me == Role.CHILD) family?.parentPhone.orEmpty() else family?.childPhone.orEmpty()
-        Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Связь", style = MaterialTheme.typography.headlineMedium)
-            Text("Чат между телефонами требует сервера. Сейчас можно позвонить или написать обычное SMS через приложение телефона.")
-            if (phone.isBlank()) Text("Добавьте номер близкого или подопечного в настройках режима для близких.")
-            else {
-                Button(onClick = { Comm.call(ctx, phone) }) { CareIcon(R.drawable.ic_lucide_phone, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Позвонить") }
-                OutlinedButton(onClick = { Comm.sms(ctx, phone) }) { Text("✉ Написать SMS") }
-            }
-        }
-        return
-    }
-
     val ctx = LocalContext.current
-    val messages by remember(fid) { Repo.messagesFlow(fid) }.collectAsState(initial = emptyList())
+    val localChat = remember(fid) { if (Repo.localMode) LocalConversation(ctx) else null }
+    val messages by remember(fid, localChat) {
+        localChat?.messages ?: Repo.messagesFlow(fid)
+    }.collectAsState(initial = emptyList())
     val speaker = rememberSpeaker()
     val listState = rememberLazyListState()
     var input by rememberSaveable { mutableStateOf("") }
@@ -72,7 +64,7 @@ fun ChatScreen(fid: String, me: Role, family: Family?, modifier: Modifier = Modi
     val isChild = me == Role.CHILD
 
     // ── БЛОК 1. Прокрутка к последнему и озвучка входящих (для ребёнка) ──
-    LaunchedEffect(messages.size) {
+    LaunchedEffect(messages.lastOrNull()?.id) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)
     }
     LaunchedEffect(messages.lastOrNull()?.id) {
@@ -100,17 +92,21 @@ fun ChatScreen(fid: String, me: Role, family: Family?, modifier: Modifier = Modi
     fun send(text: String) {
         val t = text.trim()
         if (t.isEmpty()) return
-        Repo.sendMessage(fid, me, t)
+        if (localChat != null) localChat.send(me, t) else Repo.sendMessage(fid, me, t)
         input = ""
     }
 
     // ── БЛОК 3. Разметка ──
-    Column(modifier.fillMaxSize()) {
-        val childPhone = family?.childPhone.orEmpty()
-        if (!isChild && childPhone.isNotBlank()) {
+    Column(modifier.fillMaxSize().imePadding()) {
+        val phone = if (isChild) family?.parentPhone.orEmpty() else family?.childPhone.orEmpty()
+        if (localChat != null) {
+            Text("Чат на этом телефоне", Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.titleMedium)
+        }
+        if ((!isChild || localChat != null) && phone.isNotBlank()) {
             Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = { Comm.call(ctx, childPhone) }, label = { CareIcon(R.drawable.ic_lucide_phone, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Позвонить") })
-                AssistChip(onClick = { Comm.sms(ctx, childPhone) }, label = { Text("✉️ SMS") })
+                AssistChip(onClick = { Comm.call(ctx, phone) }, label = { CareIcon(R.drawable.ic_lucide_phone, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Позвонить") })
+                AssistChip(onClick = { Comm.sms(ctx, phone) }, label = { Text("✉️ SMS") })
             }
         }
 
@@ -120,7 +116,7 @@ fun ChatScreen(fid: String, me: Role, family: Family?, modifier: Modifier = Modi
         ) {
             if (messages.isEmpty()) {
                 item {
-                    Text("Сообщений пока нет", Modifier.fillMaxWidth().padding(24.dp), textAlign = TextAlign.Center,
+                    Text(if (localChat != null) "Оставьте сообщение. Его увидят при смене режима в этом профиле." else "Сообщений пока нет", Modifier.fillMaxWidth().padding(24.dp), textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -130,12 +126,11 @@ fun ChatScreen(fid: String, me: Role, family: Family?, modifier: Modifier = Modi
         }
 
         if (isChild) {
-            FlowRow(
+            LazyRow(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                QUICK_REPLIES.forEach { q ->
+                items(QUICK_REPLIES) { q ->
                     FilledTonalButton(onClick = { send(q) }, modifier = Modifier.heightIn(min = 56.dp)) {
                         Text(q, fontSize = 18.sp)
                     }
@@ -145,7 +140,7 @@ fun ChatScreen(fid: String, me: Role, family: Family?, modifier: Modifier = Modi
 
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (isChild) {
-                FilledTonalButton(onClick = { startVoice() }, modifier = Modifier.height(56.dp)) { Text("🎤", fontSize = 24.sp) }
+                FilledTonalButton(onClick = { startVoice() }, modifier = Modifier.size(56.dp).semantics { contentDescription = "Голосовой ввод" }, contentPadding = PaddingValues(0.dp)) { Text("🎤", fontSize = 20.sp) }
                 Spacer(Modifier.width(8.dp))
             }
             OutlinedTextField(
@@ -155,7 +150,7 @@ fun ChatScreen(fid: String, me: Role, family: Family?, modifier: Modifier = Modi
                 maxLines = 4,
             )
             Spacer(Modifier.width(8.dp))
-            Button(onClick = { send(input) }, enabled = input.isNotBlank(), modifier = Modifier.height(56.dp)) {
+            Button(onClick = { send(input) }, enabled = input.isNotBlank(), modifier = Modifier.size(56.dp).semantics { contentDescription = "Отправить" }, contentPadding = PaddingValues(0.dp)) {
                 Text("➤", fontSize = 20.sp)
             }
         }

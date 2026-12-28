@@ -2,6 +2,8 @@ package com.carelink.app.ui.parent
 
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -53,6 +55,7 @@ fun SettingsTab(fid: String, family: Family?, prefs: Prefs, onLogout: () -> Unit
     val ctx = LocalContext.current
     val speaker = rememberSpeaker()
     var f by remember(family.parentUid) { mutableStateOf(family) }
+    val pinInvalid = f.exitPin != family.exitPin && f.exitPin.length !in 4..6
     var contacts by remember(family.parentUid) { mutableStateOf(family.contacts) }
 
     Column(
@@ -60,9 +63,13 @@ fun SettingsTab(fid: String, family: Family?, prefs: Prefs, onLogout: () -> Unit
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // ── БЛОК 1. Сопряжение по одноразовому коду ──
+        if (Repo.localMode) {
+            com.carelink.app.ui.ProfileSettings()
+            LocalExport()
+        }
         if (Repo.localMode) SectionCard("Режим одного телефона") {
             Text("Напоминания и настройки сохраняются здесь. Сопряжение с другим телефоном недоступно.")
-            Text("Переход к подопечному — кнопкой вверху экрана. Обратно — «Для близких» с вводом PIN (изначально 0000).")
+            Text("Переход к подопечному — кнопкой вверху экрана. Обратно — «Для близких» с вводом PIN текущего профиля.")
         } else PairingSection(fid, family)
 
         if (Repo.localMode) SectionCard("Демонстрационные данные") {
@@ -111,7 +118,7 @@ fun SettingsTab(fid: String, family: Family?, prefs: Prefs, onLogout: () -> Unit
         }
 
         // ── БЛОК 5. Вид и голос детского экрана ──
-        SectionCard("🧓 Детский экран") {
+        SectionCard("Экран подопечного") {
             LabeledSlider("Скорость речи", f.speechRate.toFloat(), 0.5f..1.5f, 9,
                 { "%.1f×".format(it) }) { f = f.copy(speechRate = (it * 10).roundToInt() / 10.0) }
             OutlinedButton(onClick = {
@@ -120,13 +127,21 @@ fun SettingsTab(fid: String, family: Family?, prefs: Prefs, onLogout: () -> Unit
             }) { Text("Проверить голос") }
             LabeledSlider("Размер текста", f.fontScale.toFloat(), 1.0f..1.8f, 7,
                 { "${(it * 100).roundToInt()}%" }) { f = f.copy(fontScale = (it * 10).roundToInt() / 10.0) }
-            Field("PIN для выхода из детского режима", f.exitPin, KeyboardType.NumberPassword) {
-                f = f.copy(exitPin = it.filter(Char::isDigit).take(6))
-            }
+            OutlinedTextField(
+                value = f.exitPin,
+                onValueChange = { f = f.copy(exitPin = it.filter(Char::isDigit).take(6)) },
+                label = { Text("PIN для близких") },
+                supportingText = { Text("От 4 до 6 цифр") },
+                singleLine = true,
+                isError = pinInvalid,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
 
         // ── БЛОК 6. Кнопки звонка на детском экране ──
-        SectionCard("📞 Кому можно позвонить с детского экрана") {
+        SectionCard("📞 Кому может позвонить подопечный") {
             Text("Ваш номер добавляется автоматически.", style = MaterialTheme.typography.bodySmall)
             contacts.forEachIndexed { i, c ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -146,6 +161,7 @@ fun SettingsTab(fid: String, family: Family?, prefs: Prefs, onLogout: () -> Unit
 
         // ── БЛОК 7. Сохранение и выход ──
         Button(
+            enabled = !pinInvalid,
             onClick = {
                 Repo.updateFamily(
                     fid,

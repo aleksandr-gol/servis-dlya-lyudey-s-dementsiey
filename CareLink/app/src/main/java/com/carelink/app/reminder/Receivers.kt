@@ -33,6 +33,7 @@ class BootReceiver : BroadcastReceiver() {
         val p = Prefs(context)
         if (com.carelink.app.CareApp.firebaseReady && p.role != Role.CHILD) return
         ReminderScheduler.syncAll(context, p.reminders)
+        ReminderScheduler.restoreFollowUps(context)
         if (com.carelink.app.CareApp.firebaseReady) SyncWorker.schedulePeriodic(context)
     }
 }

@@ -12,7 +12,8 @@ import org.json.JSONArray
 // • кэш настроек, заданных родителем (скорость речи, «позже через N минут»…).
 // ═══════════════════════════════════════════════════════════════════════
 class Prefs(context: Context) {
-    private val sp = context.applicationContext.getSharedPreferences("carelink", Context.MODE_PRIVATE)
+    private val sp = if (Repo.localMode) LocalProfiles.preferences(context, "carelink")
+        else context.applicationContext.getSharedPreferences("carelink", Context.MODE_PRIVATE)
 
     // ── Роль и семья ──
     var role: Role?
@@ -37,8 +38,12 @@ class Prefs(context: Context) {
 
     // ── Ожидающие подтверждения: ключ p_<id> → сколько раз уже отложено ──
     fun pendingCount(id: String): Int? = if (sp.contains("p_$id")) sp.getInt("p_$id", 0) else null
-    fun setPending(id: String, count: Int) { sp.edit().putInt("p_$id", count).commit() }
-    fun removePending(id: String) { sp.edit().remove("p_$id").commit() }
+    // Positive deadline = no response, negative = snoozed. Persist with the count.
+    fun deadline(id: String) = sp.getLong("due_$id", 0L)
+    fun setPending(id: String, count: Int, deadline: Long) {
+        sp.edit().putInt("p_$id", count).putLong("due_$id", deadline).commit()
+    }
+    fun removePending(id: String) { sp.edit().remove("p_$id").remove("due_$id").commit() }
 
     // ── Однократные напоминания, которые уже показаны ──
     fun wasFired(id: String) = sp.getBoolean("fired_$id", false)

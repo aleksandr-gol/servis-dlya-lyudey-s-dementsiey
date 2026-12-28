@@ -21,10 +21,20 @@ import com.carelink.app.data.*
 import com.carelink.app.ui.parent.ParentHome
 import com.carelink.app.ui.common.NatureHeading
 import com.carelink.app.ui.child.ChildHome
+import com.carelink.app.ui.child.PinDialog
 
 /** БЛОК: выбор режима на одном устройстве, без входа и сопряжения. */
 @Composable
-fun LocalRoot(prefs: Prefs) {
+fun LocalRoot() {
+    val id by LocalStore.profileId.collectAsState()
+    key(id) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        LocalSession(remember(id) { Prefs(ctx) })
+    }
+}
+
+@Composable
+private fun LocalSession(prefs: Prefs) {
     var role by remember { mutableStateOf(prefs.role) }
     val savedScreens = rememberSaveableStateHolder()
     fun choose(next: Role?) { prefs.role = next; role = next }
@@ -45,9 +55,19 @@ fun LocalRoot(prefs: Prefs) {
                 NatureHeading("Каждый день", "Спокойнее вам.\nТеплее близким.", "Дела, которые важно помнить. Люди, с которыми хочется быть рядом.")
                 Text("С чего начнём?", style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(8.dp))
-                ModeCard("Для близких", "Настроить напоминания и контакты", true) { choose(Role.PARENT) }
+                var unlock by remember { mutableStateOf(false) }
+                ModeCard("Для близких", "Настроить напоминания и контакты", true) { unlock = true }
+                if (unlock) {
+                    PinDialog(
+                        expected = requireNotNull(LocalStore.family.value).exitPin,
+                        onDismiss = { unlock = false },
+                        onSwitch = { unlock = false; choose(Role.PARENT) },
+                        onUnpair = {}
+                    )
+                }
                 ModeCard("Для себя", "Посмотреть дела и позвонить близким", false) { choose(Role.CHILD) }
-                Text("Без регистрации · данные на этом устройстве", style = MaterialTheme.typography.bodySmall,
+                ProfileSettings()
+                Text("Данные хранятся на этом устройстве. Начальный PIN основного профиля — 0000.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

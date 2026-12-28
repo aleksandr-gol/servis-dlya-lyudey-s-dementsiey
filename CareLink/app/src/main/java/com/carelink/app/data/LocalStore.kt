@@ -8,11 +8,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-/** БЛОК: постоянные данные одного телефона, без аккаунта и сетевого сервера. */
+/** БЛОК: постоянные данные одного телефона, отдельно для каждого локального профиля. */
 object LocalStore {
     const val FAMILY_ID = "local"
     private lateinit var context: Context
-    private val sp get() = context.getSharedPreferences("carelink_local", Context.MODE_PRIVATE)
+    private val sp get() = LocalProfiles.preferences(context, "carelink_local")
+    val activePrefs get() = sp
+    private val currentId = MutableStateFlow("")
+    val profileId = currentId.asStateFlow()
     private val familyState = MutableStateFlow<Family?>(null)
     private val reminderState = MutableStateFlow<List<Reminder>>(emptyList())
     private val eventState = MutableStateFlow<List<ReminderEvent>>(emptyList())
@@ -31,6 +34,7 @@ object LocalStore {
         ) }
         Prefs(context).saveFamily(familyState.value!!)
         if (!sp.getBoolean("demoSeededV1", false)) addExamples()
+        currentId.value = LocalProfiles.activeId(context)
     }
 
     private fun <T> readArray(key: String, decode: (JSONObject) -> T): List<T> {
@@ -106,7 +110,11 @@ object LocalStore {
     }
 
     @Synchronized fun logEvent(e: ReminderEvent) {
-        val list = (listOf(e.copy(id = UUID.randomUUID().toString())) + eventState.value).take(200)
+        // Keep the full week even when there are more than 200 events in it.
+        val cutoff = java.time.LocalDate.now().minusDays(6)
+            .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val list = (listOf(e.copy(id = UUID.randomUUID().toString())) + eventState.value)
+            .filterIndexed { index, item -> index < 200 || item.ts >= cutoff }
         writeEvents(list)
     }
 
